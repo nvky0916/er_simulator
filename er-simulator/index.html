@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>救急初期対応シミュレーター</title>
+<meta name="claude:search" content="ショック、けいれん、意識障害、呼吸困難など、救急患者の初期対応を練習する医師向けの症例シミュレーター。モニターのバイタルが時間とともに変化し、診察・検査・治療・応援要請をタップで選ぶ。終了後に時間軸と行動を振り返る。黒い生体モニターが主役の救急外来トレーニングゲーム。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<section id="mon" aria-label="生体モニター"><div class="wrap">
+<header><h1 id="ttl">救急初期対応</h1><span id="clock">0:00</span></header>
+<canvas id="wave" aria-hidden="true"></canvas>
+<div class="v"><div>心拍数<b id="hr">--</b></div><div>血圧<b id="bp">--</b></div><div>SpO₂<b id="sp">--</b></div><div>呼吸数<b id="rr">--</b></div></div>
+<p id="src">来院時の値</p></div></section>
+
+<main id="home">
+<div class="wrap"><p id="tri"></p>
+<div class="seg" role="group" aria-label="モード"><button id="m0">じっくり<br><small>行動した分だけ進む</small></button><button id="m1">本番<br><small>考える間も進む</small></button></div>
+<button class="go" id="start">この患者を診る</button></div>
+<div class="band"><div class="wrap"><h2>手が止まったら、この順番</h2><ol id="kata">
+<li><b>声を出す。</b>「急変です。人を集めてください。モニター、酸素、ルート2本、血糖、エコーをお願いします」</li>
+<li><b>ABCDを順に見る。</b>声が出るか。胸の音は左右同じか。四肢は冷たいか。意識と麻痺はどうか。</li>
+<li><b>その場でわかる検査をする。</b>血糖、血液ガス、心電図、エコー。</li>
+<li><b>疑いを口に出す。</b>「閉塞性ショックを疑います」。違ったら言い直せばいい。</li>
+<li><b>治療を始めて1分後に見直す。</b>反応がなければ、疑いから考え直す。</li></ol></div></div>
+<div class="wrap"><h2>症例を選ぶ</h2><div id="list"></div><p id="err" style="color:var(--red);margin-top:12px"></p></div>
+<div class="band"><div class="wrap"><h2>主訴別、最初の一手</h2><div id="ccs"></div><h2 style="margin-top:28px">ショックの4つの型</h2><div id="types"></div></div></div>
+<div class="wrap"><h2>使う前に</h2><p>架空の症例です。バイタルの動きと目標時間は、練習用に単純化して設定したものです。実際の診療では、施設のプロトコル、添付文書、上級医の判断を優先してください。</p>
+<h3 style="margin-top:16px">参考にした資料</h3><ul class="src">
+<li><a href="https://www.jsicm.org/pdf/cq/J-SSCG2024/J-SSCG2024_Main.pdf">日本版敗血症診療ガイドライン2024</a></li>
+<li><a href="https://www.pref.aichi.jp/uploaded/life/435026_1958224_misc.pdf">アナフィラキシー対応（ガイドライン2022に基づく資料）</a></li>
+<li><a href="https://www.ncbi.nlm.nih.gov/books/NBK499955/">RUSH exam（StatPearls）</a></li>
+<li><a href="https://www.jhf.or.jp/pro/shinzo/img/vol57_8.pdf">心原性ショック エキスパートコンセンサス</a></li>
+<li><a href="https://www.jsicm.org/commitee/ccu/pdf/els2_1.pdf">急性肺血栓塞栓症（日本集中治療医学会 CCU委員会）</a></li>
+<li><a href="https://neurology-jp.org/guidelinem/epgl/tenkan_2018_tuiho_ver2022_cq8-2.pdf">てんかん重積状態の治療フローチャート（てんかん診療ガイドライン2018 追補版）</a></li>
+<li><a href="https://www.mhlw.go.jp/file/05-Shingikai-10901000-Kenkoukyoku-Soumuka/13_1.pdf">rt-PA静注療法適正治療指針 第二版 抜粋</a></li>
+<li><a href="https://www.mhlw.go.jp/topics/2006/11/dl/tp1122-1d47.pdf">重篤副作用疾患別対応マニュアル 低血糖</a></li>
+<li><a href="https://clinicalsup.jp/jpoc/contentpage.aspx?diseaseid=1097">高カリウム血症（今日の臨床サポート）</a></li>
+<li><a href="https://clinicalsup.jp/jpoc/contentpage.aspx?diseaseid=804">起坐呼吸（今日の臨床サポート）</a></li>
+<li><a href="https://www.gifu.med.or.jp/zensoku_file/manual_new.pdf">喘息発作 救急外来の対応（岐阜県医師会）</a></li></ul></div>
+</main>
+
+<main id="play" hidden><div class="wrap"><div id="feed" role="log" aria-live="polite" tabindex="0"></div>
+<div id="tabs" role="group" aria-label="行動の種類"></div><div id="acts"></div>
+<div class="foot"><button id="wait">1分待って再評価</button><button id="fin">終えて振り返る</button></div></div></main>
+
+<main id="end" hidden><div class="wrap"><h2 id="res"></h2><p id="dx"></p><button class="go" id="again">同じ症例をもう一度</button><button id="next" style="width:100%;margin-top:8px">次の症例へ</button></div>
+<div class="band"><div class="wrap"><h2>次に持っていくこと</h2><p id="les"></p></div></div>
+<div class="wrap"><h2 id="ckt"></h2><div id="cks"></div></div>
+<div class="band" id="hb"><div class="wrap"><h2>避けたかった行動</h2><div id="harms"></div></div></div>
+<div class="wrap"><h2>行動の流れ</h2><ol id="tl"></ol></div></main>
+
+<script>const CASES=[],addCase=c=>CASES.push(c)</script>
+<!-- 症例を足すときは、この下に1行加える -->
+<script src="case-01-cholangitis.js"></script>
+<script src="case-02-anaphylaxis.js"></script>
+<script src="case-03-gi-bleed.js"></script>
+<script src="case-04-stemi.js"></script>
+<script src="case-05-pneumothorax.js"></script>
+<script src="case-06-pe.js"></script>
+<script src="case-07-hypoglycemia.js"></script>
+<script src="case-08-status-epilepticus.js"></script>
+<script src="case-09-stroke.js"></script>
+<script src="case-10-asthma.js"></script>
+<script src="case-11-pulmonary-edema.js"></script>
+<script src="case-12-hyperkalemia.js"></script>
+<!-- 症例はここまで -->
+<script src="app.js"></script></body></html>
